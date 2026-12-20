@@ -1,0 +1,13 @@
+{
+  "name": "khuranaharshit-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stamp": "node scripts/stamp-assets.mjs",
+    "test": "playwright test",
+    "test:live": "BASE_URL=https://khuranaharshit.github.io playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../../assets/theme.js"></script>
+<meta name="author" content="Harshit Khurana">
+<meta property="article:published_time" content="2026-12-02">
+<script src="../../assets/theme.js?v=87ff160935"></script>
 <title>When the Facts Change, Part 2: Detect, Then Propagate</title>
 <meta name="description" content="Part 1 showed why agent memory goes stale. This part covers the fix: what a receipt holds, how a change is spotted, how it flows to everything built on it, and the system that runs it.">
 <meta property="og:type" content="article">
@@ -272,6 +274,10 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-fa
 .blog h2{scroll-margin-top:16px}
 .box a{color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.diagram{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+.diagram-dark{display:none}
+:root[data-theme="dark"] .diagram-light{display:none}
+:root[data-theme="dark"] .diagram-dark{display:block}
 </style>
 </head>
 <body>
@@ -281,7 +287,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-fa
 <header class="hero">
   <h1>When the Facts Change</h1>
   <p class="part-title">Part 2 of 2: Detect, then propagate</p>
-  <p class="meta">7 min read</p>
+  <p class="meta"><span class="author">Harshit Khurana</span> · <time datetime="2026-12-02">2 December 2026</time> · 7 min read</p>
   <p class="dek">Part 1 showed why agent memory goes stale. This part covers the fix: what a receipt holds, how a change is spotted, how it flows to everything built on it, and the system that runs it.</p>
 </header>
 
@@ -410,26 +416,8 @@ status:     active</div>
 <p>Here is the high-level design. Receipts point upstream, and nothing upstream stores links to what depends on it. A change finds its dependents through an index built from the receipts.</p>
 
 <div class="scroll" aria-label="High-level design: how a change moves through the system">
-<pre class="mermaid">
-flowchart LR
-  subgraph Detectors
-    SW[Source watchers]
-    SC[Scheduler]
-    MR[Manual refresh]
-    LM[LLM, implied changes]
-  end
-  SW &amp; SC &amp; MR &amp; LM --> LOG[(Change log)]
-  LOG --> IDX[Dependency index]
-  STORE[(Memory store: versions with receipts)] -. receipts rebuild the index .-> IDX
-  IDX --> Q[Rebuild queue]
-  Q --> W[Rebuild workers]
-  W -->|new version| STORE
-  W -->|output changed, new change| LOG
-  W -->|needs a person| REV[Review]
-  REV -->|approved version| STORE
-  STORE --> SRV[Serving layer]
-  SRV --> USR[Agent and traders]
-</pre>
+<img class="diagram diagram-light" src="img/change-flow-light.svg" width="853" height="978" alt="How a change moves through the system: detectors write to a change log, a dependency index finds affected memories, a rebuild queue feeds workers, workers write new versions to the memory store or send them to review, and the serving layer reads the store.">
+<img class="diagram diagram-dark" src="img/change-flow-dark.svg" width="853" height="978" alt="" aria-hidden="true">
 </div>
 <p class="cap">If a rebuild changes a memory’s output, the worker writes a new change to the log, and the loop runs again one level down.</p>
 
@@ -488,26 +476,6 @@ flowchart LR
   document.querySelectorAll('.ig-btns button').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
   draw('both');
 })();
-</script>
-<script type="module">
-// Renders the Mermaid diagram on hosts without native Mermaid support, such as GitHub Pages.
-window.addEventListener('load', function () {
-  setTimeout(async function () {
-    var el = document.querySelector('pre.mermaid');
-    if (!el || el.getAttribute('data-processed') || el.querySelector('svg')) return;
-    try {
-      var mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs')).default;
-      var src = el.textContent;
-      async function draw() {
-        el.removeAttribute('data-processed'); el.textContent = src;
-        mermaid.initialize({ startOnLoad: false, theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default' });
-        await mermaid.run({ nodes: [el] });
-      }
-      await draw();
-      document.addEventListener('themechange', function () { draw().catch(function () {}); });
-    } catch (e) {}
-  }, 400);
-});
 </script>
 </body>
 </html>
