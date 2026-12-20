@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../assets/theme.js"></script>
 <title>When the Facts Change, Part 2: Detect, Then Propagate</title>
 <meta name="description" content="Part 1 showed why agent memory goes stale. This part covers the fix: what a receipt holds, how a change is spotted, how it flows to everything built on it, and the system that runs it.">
 <meta property="og:type" content="article">
@@ -16,7 +17,7 @@
 <style>
 :root{
   color-scheme: light;
-  --paper:#F1F4F2; --surface:#FFFFFF; --ink:#18212B; --muted:#56616D; --rule:#D2D9D6;
+  --paper:#F6F7F5; --surface:#FFFFFF; --ink:#161C22; --muted:#5E6872; --rule:#DDE2DF;
   --red:#B3261E; --red-soft:#F7E0DD; --green:#1E6B57; --green-soft:#DAEDE5;
   --amber:#9A6B00; --amber-soft:#F7EBC8; --mark:#F3DA5E; --blue:#2A4D7A; --blue-soft:#E1E9F3;
   --violet:#5B3F8C; --violet-soft:#ECE6F5;
@@ -30,7 +31,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
-    --paper:#13181E; --surface:#1A2129; --ink:#E6EBEE; --muted:#9BA7B2; --rule:#2D3741;
+    --paper:#12171C; --surface:#1A2129; --ink:#E7ECEF; --muted:#98A4AE; --rule:#28313A;
     --red:#F0817B; --red-soft:#3B2426; --green:#64C4A6; --green-soft:#1B3830;
     --amber:#E3B84F; --amber-soft:#3A311A; --mark:#9C8424; --blue:#8FB4E3; --blue-soft:#1E2B3B;
     --violet:#B9A2E6; --violet-soft:#2A2340;
@@ -38,7 +39,7 @@
 }
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --paper:#13181E; --surface:#1A2129; --ink:#E6EBEE; --muted:#9BA7B2; --rule:#2D3741;
+  --paper:#12171C; --surface:#1A2129; --ink:#E7ECEF; --muted:#98A4AE; --rule:#28313A;
   --red:#F0817B; --red-soft:#3B2426; --green:#64C4A6; --green-soft:#1B3830;
   --amber:#E3B84F; --amber-soft:#3A311A; --mark:#9C8424; --blue:#8FB4E3; --blue-soft:#1E2B3B;
   --violet:#B9A2E6; --violet-soft:#2A2340;
@@ -496,8 +497,14 @@ window.addEventListener('load', function () {
     if (!el || el.getAttribute('data-processed') || el.querySelector('svg')) return;
     try {
       var mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs')).default;
-      mermaid.initialize({ startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' });
-      await mermaid.run({ nodes: [el] });
+      var src = el.textContent;
+      async function draw() {
+        el.removeAttribute('data-processed'); el.textContent = src;
+        mermaid.initialize({ startOnLoad: false, theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default' });
+        await mermaid.run({ nodes: [el] });
+      }
+      await draw();
+      document.addEventListener('themechange', function () { draw().catch(function () {}); });
     } catch (e) {}
   }, 400);
 });

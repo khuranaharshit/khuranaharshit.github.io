@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../assets/theme.js"></script>
 <title>When the Facts Change, Part 1: Fresh Filings, Stale Views</title>
 <meta name="description" content="Agents remember facts and build new memories on top of them. When a source changes, every memory built on it should change too. This part shows why most agents miss it, and sketches the idea behind a fix.">
 <meta property="og:type" content="article">
@@ -16,7 +17,7 @@
 <style>
 :root{
   color-scheme: light;
-  --paper:#F1F4F2; --surface:#FFFFFF; --ink:#18212B; --muted:#56616D; --rule:#D2D9D6;
+  --paper:#F6F7F5; --surface:#FFFFFF; --ink:#161C22; --muted:#5E6872; --rule:#DDE2DF;
   --red:#B3261E; --red-soft:#F7E0DD; --green:#1E6B57; --green-soft:#DAEDE5;
   --amber:#9A6B00; --amber-soft:#F7EBC8; --mark:#F3DA5E; --blue:#2A4D7A; --blue-soft:#E1E9F3;
   --violet:#5B3F8C; --violet-soft:#ECE6F5;
@@ -30,7 +31,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
-    --paper:#13181E; --surface:#1A2129; --ink:#E6EBEE; --muted:#9BA7B2; --rule:#2D3741;
+    --paper:#12171C; --surface:#1A2129; --ink:#E7ECEF; --muted:#98A4AE; --rule:#28313A;
     --red:#F0817B; --red-soft:#3B2426; --green:#64C4A6; --green-soft:#1B3830;
     --amber:#E3B84F; --amber-soft:#3A311A; --mark:#9C8424; --blue:#8FB4E3; --blue-soft:#1E2B3B;
     --violet:#B9A2E6; --violet-soft:#2A2340;
@@ -38,7 +39,7 @@
 }
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --paper:#13181E; --surface:#1A2129; --ink:#E6EBEE; --muted:#9BA7B2; --rule:#2D3741;
+  --paper:#12171C; --surface:#1A2129; --ink:#E7ECEF; --muted:#98A4AE; --rule:#28313A;
   --red:#F0817B; --red-soft:#3B2426; --green:#64C4A6; --green-soft:#1B3830;
   --amber:#E3B84F; --amber-soft:#3A311A; --mark:#9C8424; --blue:#8FB4E3; --blue-soft:#1E2B3B;
   --violet:#B9A2E6; --violet-soft:#2A2340;
